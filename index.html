@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Display Informasi Pro — Hybrid Offline &amp; Online</title>
+<style>
+:root {
+  --bg-page: #071324;
+  --bg-surface: #0d213d;
+  --bg-card: #122a4d;
+  --bg-card-alt: #16335c;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-text: #111827;
+  --border: rgba(255, 255, 255, 0.1);
+  --ticker-bg: #040c18;
+  --badge-bg: #1e3a5f;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --radius: 16px;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+
+/* 5 TEMA PROFESIONAL */
+body[data-theme="pemerintah"] {
+  --bg-page: #071324;
+  --bg-surface: #0c1f3a;
+  --bg-card: #112a4f;
+  --bg-card-alt: #173766;
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.18);
+  --accent-text: #0f172a;
+  --ticker-bg: #040b16;
+  --badge-bg: #1e3a8a;
+}
+
+body[data-theme="masjid"] {
+  --bg-page: #041c15;
+  --bg-surface: #07291f;
+  --bg-card: #0b382b;
+  --bg-card-alt: #104938;
+  --text-main: #f0fdf4;
+  --text-muted: #a7f3d0;
+  --accent: #eab308;
+  --accent-soft: rgba(234, 179, 8, 0.18);
+  --accent-text: #052e16;
+  --ticker-bg: #02120d;
+  --badge-bg: #065f46;
+}
+
+body[data-theme="sekolah"] {
+  --bg-page: #0f172a;
+  --bg-surface: #172554;
+  --bg-card: #1e3a8a;
+  --bg-card-alt: #1d4ed8;
+  --text-main: #ffffff;
+  --text-muted: #bfdbfe;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.2);
+  --accent-text: #082f49;
+  --ticker-bg: #091124;
+  --badge-bg: #0284c7;
+}
+
+body[data-theme="kantor"] {
+  --bg-page: #09090b;
+  --bg-surface: #18181b;
+  --bg-card: #27272a;
+  --bg-card-alt: #3f3f46;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, 0.16);
+  --accent-text: #042f2e;
+  --ticker-bg: #000000;
+  --badge-bg: #0f766e;
+}
+
+body[data-theme="pesantren"] {
+  --bg-page: #0b1917;
+  --bg-surface: #122b28;
+  --bg-card: #173a35;
+  --bg-card-alt: #1e4b44;
+  --text-main: #f5f5f4;
+  --text-muted: #d6d3d1;
+  --accent: #fbbf24;
+  --accent-soft: rgba(251, 191, 36, 0.18);
+  --accent-text: #1c1917;
+  --ticker-bg: #06100e;
+  --badge-bg: #115e59;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.hidden { display: none !important; }
+
+/* TOP CONTROL BAR (Floating / Compact) */
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 18px;
+  background: rgba(0, 0, 0, 0.45);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  flex-wrap: wrap;
+}
+body.tv-fullscreen .topbar-controls {
+  display: none;
+}
+
+.brand-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+.status-dot.offline { background: #f59e0b; }
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border-color: transparent;
+}
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* DISPLAY STAGE */
+body.tv-fullscreen {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden !important;
+}
+.display-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 46px);
+  overflow: hidden;
+}
+body.tv-fullscreen .display-shell {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  body:not(.tv-fullscreen) .display-shell {
+    height: auto;
+    min-height: calc(100vh - 46px);
+    overflow: visible;
+  }
+}
+
+.display-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(10px, 1.4vh, 18px) 24px;
+  background: var(--bg-surface);
+  border-bottom: 2px solid var(--accent);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.inst-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.inst-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.inst-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inst-title-wrap h1 {
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.inst-title-wrap p {
+  font-size: clamp(12px, 1.1vw, 15px);
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.theme-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.clock-box {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.clock-time {
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 3.4vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.clock-date {
+  font-size: clamp(13px, 1.25vw, 17px);
+  font-weight: 600;
+}
+.clock-hijri {
+  font-size: clamp(11px, 1vw, 14px);
+  color: var(--text-muted);
+}
+
+/* MAIN GRID */
+.display-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(12px, 1.5vh, 18px);
+  padding: clamp(12px, 1.5vh, 18px) 24px;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  body:not(.tv-fullscreen) .display-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    padding: 14px;
+    overflow: visible;
+  }
+}
+
+/* MEDIA STAGE */
+.media-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+}
+.media-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.media-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.media-slide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.media-slide-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.poster-slide {
+  width: 100%;
+  height: 100%;
+  padding: clamp(20px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(circle at top right, var(--accent-soft), transparent 60%), var(--bg-card-alt);
+}
+.poster-badge {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.poster-title {
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+.poster-body {
+  font-size: clamp(14px, 1.35vw, 19px);
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+.media-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.slide-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.slide-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.35;
+  cursor: pointer;
+  border: 0;
+}
+.slide-dot.active {
+  background: var(--accent);
+  opacity: 1;
+  width: 22px;
+  border-radius: 999px;
+}
+
+/* SIDEBAR PANELS */
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.3vh, 16px);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(10px, 1.4vh, 16px) 18px;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+.side-col > .panel[style*="flex:1"] {
+  flex: 1 1 auto !important;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.side-col > .panel[style*="flex:1"] .agenda-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  justify-content: space-evenly;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* PRAYER BAR (Masjid & Pesantren) */
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .prayer-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.prayer-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.prayer-item.next {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.prayer-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.prayer-time {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 3px;
+}
+.prayer-countdown {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* AGENDA LIST */
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.agenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg-surface);
+  border-left: 4px solid var(--accent);
+}
+.agenda-time {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+.agenda-info h4 { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.agenda-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* STATS / INFO BOX */
+.info-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.stat-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.stat-label { font-size: 11.5px; color: var(--text-muted); }
+.stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--text-main); }
+
+/* RUNNING TEXT TICKER */
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  background: var(--ticker-bg);
+  border-top: 2px solid var(--accent);
+  height: 46px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ticker-label {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 0 18px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  z-index: 2;
+}
+.ticker-track-wrap {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.ticker-track {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  animation: tickerScroll 28s linear infinite;
+}
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* FLOATING EXIT FULLSCREEN */
+.exit-fs-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 999;
+  opacity: 0.25;
+}
+.exit-fs-btn:hover { opacity: 1; }
+
+/* ADMIN DASHBOARD */
+.admin-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 18px 60px;
+}
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.tab-btn {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.admin-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.admin-card h3 {
+  font-size: 16px;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+.field textarea { min-height: 86px; resize: vertical; }
+
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.theme-choice {
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-main);
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.theme-choice.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.theme-choice strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.theme-choice span { font-size: 12px; color: var(--text-muted); }
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.item-row-info { flex: 1; min-width: 200px; }
+.item-row-info strong { font-size: 14px; display: block; }
+.item-row-info small { font-size: 12px; color: var(--text-muted); }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #10b981;
+  color: #052e16;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  z-index: 9999;
+  transition: opacity 0.3s;
+}
+</style>
+</head>
+<body data-theme="pemerintah">
+
+<!-- TOP CONTROL BAR -->
+<div class="topbar-controls">
+  <div class="brand-pill">
+    <span id="netDot" class="status-dot"></span>
+    <span id="netLabel">Online (Hybrid Siap)</span>
+    <span style="opacity:0.45;">|</span>
+    <span id="activeThemeBadge">Tema: Instansi Pemerintah</span>
+  </div>
+  <div class="ctrl-group">
+    <select id="quickThemeSelect" class="btn btn-sm" aria-label="Pilih Tema Cepat">
+      <option value="pemerintah">Tema: Instansi Pemerintah</option>
+      <option value="masjid">Tema: Masjid</option>
+      <option value="sekolah">Tema: Sekolah</option>
+      <option value="kantor">Tema: Kantor</option>
+      <option value="pesantren">Tema: Pesantren</option>
+    </select>
+    <button id="btnViewDisplay" class="btn btn-sm btn-accent">Layar Display</button>
+    <button id="btnViewAdmin" class="btn btn-sm">Admin Dashboard</button>
+    <button id="btnFullscreen" class="btn btn-sm">Fullscreen TV</button>
+  </div>
+</div>
+
+<!-- EXIT FULLSCREEN BUTTON -->
+<button id="btnExitFs" class="btn btn-sm exit-fs-btn hidden">Keluar Fullscreen (ESC)</button>
+
+<!-- ==================== VIEW 1: DISPLAY TV ==================== -->
+<main id="displayView" class="display-shell">
+  <header class="display-header">
+    <div class="inst-brand">
+      <div class="inst-logo" id="dispLogoBox"></div>
+      <div class="inst-title-wrap">
+        <h1 id="dispInstName">Dinas Komunikasi &amp; Informatika</h1>
+        <p id="dispInstSub">Melayani Masyarakat dengan Cepat, Transparan &amp; Akuntabel</p>
+        <span class="theme-tag" id="dispThemeTag">Instansi Pemerintah</span>
+      </div>
+    </div>
+    <div class="clock-box">
+      <div class="clock-time" id="dispClock">00:00:00</div>
+      <div class="clock-date" id="dispDate">Memuat tanggal...</div>
+      <div class="clock-hijri" id="dispHijri"></div>
+    </div>
+  </header>
+
+  <section class="display-grid">
+    <!-- KIRI: SLIDE MEDIA (GAMBAR, VIDEO LOKAL, YOUTUBE, POSTER) -->
+    <div class="media-card">
+      <div class="media-stage" id="mediaStage"></div>
+      <div class="media-footer">
+        <div id="mediaCaption" style="font-weight:600;">Slide Informasi</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="slide-dots" id="slideDots"></div>
+          <button id="btnPrevSlide" class="btn btn-sm" title="Sebelumnya">&lsaquo;</button>
+          <button id="btnPlayPause" class="btn btn-sm" title="Jeda/Putar">Jeda</button>
+          <button id="btnNextSlide" class="btn btn-sm" title="Berikutnya">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KANAN: JADWAL SHOLAT (OPSIONAL) + AGENDA + STATISTIK/INFO -->
+    <div class="side-col">
+      <div id="prayerPanel" class="panel hidden">
+        <div class="panel-head">
+          <span class="panel-title">Jadwal Sholat Otomatis</span>
+          <span id="prayerCityLabel" style="font-size:12px;color:var(--text-muted);">Jakarta / Banten</span>
+        </div>
+        <div class="prayer-grid" id="prayerGrid"></div>
+        <div class="prayer-countdown" id="prayerCountdown">
+          <span>Menuju Waktu Berikutnya</span>
+          <span style="font-family:var(--font-mono);">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="panel" style="flex:1;">
+        <div class="panel-head">
+          <span class="panel-title" id="agendaPanelTitle">Agenda &amp; Kegiatan Hari Ini</span>
+          <span style="font-size:12px;color:var(--text-muted);" id="agendaCountLabel">0 item</span>
+        </div>
+        <div class="agenda-list" id="agendaList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title" id="statsPanelTitle">Informasi Ringkas</span>
+        </div>
+        <div class="info-stats" id="infoStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUNNING TEXT -->
+  <footer class="ticker-bar">
+    <div class="ticker-label" id="tickerLabel">INFO TERKINI</div>
+    <div class="ticker-track-wrap">
+      <div class="ticker-track" id="tickerTrack">Memuat informasi...</div>
+    </div>
+  </footer>
+</main>
+
+<!-- ==================== VIEW 2: ADMIN DASHBOARD ==================== -->
+<section id="adminView" class="admin-shell hidden">
+  <div class="admin-header">
+    <div>
+      <h2 style="font-size:22px;font-weight:800;">Admin Dashboard Display Informasi</h2>
+      <p style="font-size:13px;color:var(--text-muted);">Perubahan tersimpan otomatis secara lokal (tanpa internet) dan langsung sinkron ke layar Display.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="btnSaveAll" class="btn btn-accent">Simpan &amp; Terapkan</button>
+      <button id="btnOpenDisplayTab" class="btn">Lihat Layar Display</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="tab-btn active" data-tab="tabTema">1. Tema &amp; Identitas</button>
+    <button class="tab-btn" data-tab="tabWaktu">2. Tanggal, Jam &amp; Sholat</button>
+    <button class="tab-btn" data-tab="tabMedia">3. Media &amp; YouTube</button>
+    <button class="tab-btn" data-tab="tabAgenda">4. Agenda, Info &amp; Ticker</button>
+    <button class="tab-btn" data-tab="tabJson">5. Data JSON &amp; Hybrid TV</button>
+  </div>
+
+  <!-- TAB 1: TEMA & IDENTITAS -->
+  <div id="tabTema" class="tab-pane">
+    <div class="admin-card">
+      <h3>Pilih Tema Display (5 Template Siap Pakai)</h3>
+      <div class="theme-cards" id="themeSelectorGrid">
+        <button class="theme-choice" data-theme-pick="pemerintah">
+          <strong>Instansi Pemerintah</strong>
+          <span>Layanan publik, antrean, agenda dinas</span>
+        </button>
+        <button class="theme-choice" data-theme-pick="masjid">
+          <strong>Masjid</strong>
+          <span>Jadwal sholat offline, Hijriah, kas &amp; kajian</span>
+        </button>
+        <button class="theme-choice" data-theme-pick="sekolah">
+          <strong>Sekolah</strong>
+          <span>Info akademik, guru piket, prestasi siswa</span>
+        </button>
+        <button class="theme-choice" data-theme-pick="kantor">
+          <strong>Kantor / Korporat</strong>
+          <span>Ruang rapat, KPI tim, info tamu</span>
+        </button>
+        <button class="theme-choice" data-theme-pick="pesantren">
+          <strong>Pesantren</strong>
+          <span>Sholat, Hijriah, jadwal mengaji &amp; kitab</span>
+        </button>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button id="btnLoadThemePreset" class="btn btn-sm">Muat Contoh Data Bawaan Tema Ini</button>
+        <small style="color:var(--text-muted);">Klik untuk mengisi contoh agenda, poster, dan statistik sesuai tema terpilih.</small>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3>Identitas Instansi / Lembaga</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpInstName">Nama Instansi / Masjid / Sekolah / Kantor</label>
+          <input id="inpInstName" type="text">
+        </div>
+        <div class="field">
+          <label for="inpInstSub">Subjudul / Alamat / Moto</label>
+          <input id="inpInstSub" type="text">
+        </div>
+        <div class="field">
+          <label for="inpTickerLabel">Label Ticker Bawah</label>
+          <input id="inpTickerLabel" type="text">
+        </div>
+        <div class="field">
+          <label for="inpLogoFile">Upload Logo Lokal (Opsional, Offline)</label>
+          <input id="inpLogoFile" type="file" accept="image/*">
+        </div>
+      </div>
+      <button id="btnResetLogo" class="btn btn-sm" style="margin-top:6px;">Gunakan Ikon Bawaan Tema</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: TANGGAL, JAM & SHOLAT -->
+  <div id="tabWaktu" class="tab-pane hidden">
+    <div class="admin-card">
+      <h3>Pengaturan Tanggal &amp; Jam Otomatis (100% Offline)</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpShowHijri">Tampilkan Tanggal Hijriah Otomatis</label>
+          <select id="inpShowHijri">
+            <option value="auto">Otomatis (Aktif di Masjid &amp; Pesantren, opsional lainnya)</option>
+            <option value="always">Selalu Tampilkan</option>
+            <option value="off">Sembunyikan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpHijriOffset">Koreksi Tanggal Hijriah (Rukyat/Hilal)</label>
+          <select id="inpHijriOffset">
+            <option value="-2">-2 Hari</option>
+            <option value="-1">-1 Hari</option>
+            <option value="0">0 Hari (Standar)</option>
+            <option value="1">+1 Hari</option>
+            <option value="2">+2 Hari</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpShowPrayer">Panel Jadwal Sholat Otomatis</label>
+          <select id="inpShowPrayer">
+            <option value="auto">Otomatis (Aktif di Masjid &amp; Pesantren)</option>
+            <option value="always">Selalu Tampilkan</option>
+            <option value="off">Sembunyikan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpCityPreset">Wilayah / Koordinat Sholat Offline</label>
+          <select id="inpCityPreset">
+            <option value="serang">Serang / Banten (-6.12, 106.15)</option>
+            <option value="jakarta">DKI Jakarta (-6.20, 106.82)</option>
+            <option value="bandung">Bandung (-6.91, 107.61)</option>
+            <option value="yogyakarta">Yogyakarta (-7.80, 110.36)</option>
+            <option value="surabaya">Surabaya (-7.25, 112.75)</option>
+            <option value="medan">Medan (3.59, 98.67)</option>
+            <option value="makassar">Makassar (-5.14, 119.43)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MEDIA & YOUTUBE -->
+  <div id="tabMedia" class="tab-pane hidden">
+    <div class="admin-card">
+      <h3>Tambah Slide Media Baru (Lokal Offline atau YouTube Online)</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpSlideType">Jenis Media</label>
+          <select id="inpSlideType">
+            <option value="poster">Poster Pengumuman Teks (Offline)</option>
+            <option value="image">Gambar Lokal / Foto (Offline)</option>
+            <option value="video">Video Lokal MP4/WebM (Offline)</option>
+            <option value="youtube">Video YouTube (Otomatis saat Online)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpSlideTitle">Judul Slide</label>
+          <input id="inpSlideTitle" type="text" placeholder="Contoh: Pengumuman Pelayanan">
+        </div>
+        <div class="field">
+          <label for="inpSlideDuration">Durasi Tampil (Detik)</label>
+          <input id="inpSlideDuration" type="number" min="4" max="300" value="10">
+        </div>
+      </div>
+
+      <div id="slideFieldPoster" class="field">
+        <label for="inpSlideBody">Isi Teks Pengumuman</label>
+        <textarea id="inpSlideBody" placeholder="Tulis informasi yang akan tampil di layar utama..."></textarea>
+      </div>
+
+      <div id="slideFieldFile" class="field hidden">
+        <label for="inpSlideFile">Pilih File Gambar atau Video dari Komputer/USB</label>
+        <input id="inpSlideFile" type="file" accept="image/*,video/*">
+      </div>
+
+      <div id="slideFieldYoutube" class="field hidden">
+        <label for="inpSlideYtUrl">Link atau ID Video YouTube</label>
+        <input id="inpSlideYtUrl" type="text" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+        <small style="color:var(--text-muted);font-size:11.5px;">Catatan: Embed YouTube mewajibkan halaman dibuka lewat server lokal (<code>http://localhost</code> / hosting), bukan langsung <code>file://</code>, agar tidak muncul Error 153.</small>
+      </div>
+
+      <button id="btnAddSlide" class="btn btn-accent">Tambahkan ke Daftar Slide</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>Daftar Slide Aktif</h3>
+      <div class="item-list" id="adminSlideList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: AGENDA, INFO & TICKER -->
+  <div id="tabAgenda" class="tab-pane hidden">
+    <div class="admin-card">
+      <h3>Tambah Agenda / Jadwal</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpAgTime">Waktu / Jam</label>
+          <input id="inpAgTime" type="text" placeholder="08:00 - 10:00">
+        </div>
+        <div class="field">
+          <label for="inpAgTitle">Judul Kegiatan</label>
+          <input id="inpAgTitle" type="text" placeholder="Rapat Koordinasi">
+        </div>
+        <div class="field">
+          <label for="inpAgLoc">Lokasi / Keterangan</label>
+          <input id="inpAgLoc" type="text" placeholder="Aula Utama">
+        </div>
+      </div>
+      <button id="btnAddAgenda" class="btn btn-accent">Tambah Agenda</button>
+      <div class="item-list" id="adminAgendaList" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="admin-card">
+      <h3>Informasi Ringkas (4 Kotak Statistik / Kas / Info)</h3>
+      <div class="form-grid" id="adminStatsGrid"></div>
+    </div>
+
+    <div class="admin-card">
+      <h3>Running Text (Teks Berjalan Bawah)</h3>
+      <div class="field">
+        <label for="inpTickerText">Isi Running Text (pisahkan tiap berita dengan tanda | )</label>
+        <textarea id="inpTickerText"></textarea>
+      </div>
+      <div class="field" style="max-width:260px;">
+        <label for="inpTickerSpeed">Kecepatan Scroll (detik per putaran, makin kecil makin cepat)</label>
+        <input id="inpTickerSpeed" type="number" min="10" max="90" value="28">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: DATA JSON & HYBRID TV -->
+  <div id="tabJson" class="tab-pane hidden">
+    <div class="admin-card">
+      <h3>Ekspor &amp; Impor Konfigurasi JSON (data.json)</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+        Simpan seluruh pengaturan, tema, agenda, dan slide ke file <code>data.json</code> agar mudah dipindahkan ke TV lain lewat Flashdisk/USB atau jaringan lokal.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <button id="btnExportJson" class="btn btn-accent">Download data.json</button>
+        <label class="btn" style="cursor:pointer;">
+          Impor file data.json
+          <input id="inpImportJson" type="file" accept=".json,application/json" class="hidden">
+        </label>
+        <button id="btnResetDefault" class="btn btn-danger">Reset Semua ke Bawaan</button>
+      </div>
+      <div class="field">
+        <label for="txtJsonPreview">Preview &amp; Edit Langsung JSON</label>
+        <textarea id="txtJsonPreview" style="font-family:var(--font-mono);min-height:220px;font-size:12px;"></textarea>
+      </div>
+      <button id="btnApplyRawJson" class="btn btn-sm">Terapkan JSON dari Kotak Teks</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>Panduan Singkat Koneksi TV Hybrid (Offline &amp; Online)</h3>
+      <ul style="padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--text-muted);">
+        <li><strong>Dual Screen (PC/Laptop ke TV via HDMI / Cast):</strong> Buka file ini di 2 jendela browser. Jendela 1 geser ke layar TV lalu tekan <em>Fullscreen TV</em>. Jendela 2 buka <em>Admin Dashboard</em> di layar laptop — perubahan langsung sinkron real-time tanpa internet.</li>
+        <li><strong>Tanpa PC (Android TV Box / Smart TV):</strong> Salin file HTML + <code>data.json</code> ke Flashdisk, buka di browser Android TV / TV Box, lalu masuk mode <em>Fullscreen TV</em>.</li>
+        <li><strong>Mode Hybrid YouTube:</strong> Saat perangkat terhubung Wi-Fi, slide YouTube otomatis berputar. Jika internet mati, aplikasi mendeteksi status offline dan menampilkan slide lokal agar layar TV tidak error.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div id="toastEl" class="toast hidden">Tersimpan!</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'display_informasi_pro_v1';
+  const CHANNEL_NAME = 'display_informasi_sync_v1';
+
+  const CITIES = {
+    serang: { name: 'Serang / Banten', lat: -6.120, lng: 106.150 },
+    jakarta: { name: 'DKI Jakarta', lat: -6.208, lng: 106.845 },
+    bandung: { name: 'Bandung', lat: -6.917, lng: 107.619 },
+    yogyakarta: { name: 'Yogyakarta', lat: -7.795, lng: 110.369 },
+    surabaya: { name: 'Surabaya', lat: -7.257, lng: 112.752 },
+    medan: { name: 'Medan', lat: 3.595, lng: 98.672 },
+    makassar: { name: 'Makassar', lat: -5.147, lng: 119.432 }
+  };
+
+  const THEME_PRESETS = {
+    pemerintah: {
+      themeLabel: 'Instansi Pemerintah',
+      instName: 'Dinas Pelayanan Terpadu Satu Pintu',
+      instSub: 'Jl. Merdeka Raya No. 12 • Cepat, Transparan & Akuntabel',
+      tickerLabel: 'INFO PELAYANAN',
+      agendaTitle: 'Agenda Pimpinan & Layanan',
+      statsTitle: 'Status Loket & Layanan',
+      slides: [
+        { id: 's1', type: 'poster', title: 'Selamat Datang di Pusat Pelayanan Publik', body: 'Pastikan dokumen persyaratan Anda telah lengkap sebelum mengambil nomor antrean. Seluruh layanan perizinan dasar bebas biaya retribusi sesuai peraturan yang berlaku.', duration: 10 },
+        { id: 's2', type: 'poster', title: 'Jam Operasional Layanan Tatap Muka', body: 'Senin - Kamis: 08.00 - 15.30 WIB | Jumat: 08.00 - 16.00 WIB. Istirahat: 12.00 - 13.00 WIB.', duration: 9 }
+      ],
+      agenda: [
+        { id: 'a1', time: '08:30', title: 'Apel Pagi & Briefing Petugas Loket', loc: 'Halaman Utama' },
+        { id: 'a2', time: '10:00', title: 'Rapat Evaluasi Pelayanan Triwulan', loc: 'Ruang Rapat Lt. 2' },
+        { id: 'a3', time: '13:30', title: 'Sosialisasi Sistem Perizinan Digital', loc: 'Aula Serbaguna' }
+      ],
+      stats: [
+        { label: 'Loket Aktif', val: '6 Loket' },
+        { label: 'Estimasi Tunggu', val: '12 Menit' },
+        { label: 'Layanan Hari Ini', val: '142 Berkas' },
+        { label: 'Indeks Kepuasan', val: '96.4%' }
+      ],
+      ticker: 'Selamat datang di Mall Pelayanan Publik | Siapkan KTP & berkas pendukung sebelum ke loket | Layanan pengaduan hubungi Meja Informasi | Jaga kebersihan dan ketertiban ruang tunggu.'
+    },
+    masjid: {
+      themeLabel: 'Masjid',
+      instName: 'Masjid Agung Al-Ikhlas',
+      instSub: 'Pusat Ibadah, Dakwah & Pemberdayaan Umat',
+      tickerLabel: 'INFO MASJID',
+      agendaTitle: 'Jadwal Kajian & Imam',
+      statsTitle: 'Laporan Kas & Infaq',
+      slides: [
+        { id: 'm1', type: 'poster', title: 'Luruskan & Rapatkan Shaf Sholat', body: 'Mohon menonaktifkan atau menyenyapkan nada dering telepon genggam sebelum memasuki ruang utama masjid demi kekhusyukan ibadah bersama.', duration: 10 },
+        { id: 'm2', type: 'poster', title: 'Kajian Rutin Malam Ini Ba\'da Maghrib', body: 'Tema: Fiqih Muamalah Sehari-hari bersama Ust. Ahmad Fauzi, Lc. Terbuka untuk jamaah putra dan putri.', duration: 10 }
+      ],
+      agenda: [
+        { id: 'a1', time: 'Ba\'da Subuh', title: 'Tadarus & Kuliah Subuh', loc: 'Ust. H. Hasanuddin' },
+        { id: 'a2', time: 'Ba\'da Maghrib', title: 'Kajian Tafsir Al-Quran', loc: 'Ruang Utama Masjid' },
+        { id: 'a3', time: 'Jumat 11:45', title: 'Khutbah & Sholat Jumat', loc: 'Khatib: KH. M. Ridwan' }
+      ],
+      stats: [
+        { label: 'Saldo Kas Masjid', val: 'Rp 48.750.000' },
+        { label: 'Infaq Jumat Lalu', val: 'Rp 6.420.000' },
+        { label: 'Dana Pembangunan', val: 'Rp 125.000.000' },
+        { label: 'Santunan Yatim', val: '45 Anak' }
+      ],
+      ticker: 'Mari makmurkan masjid dengan sholat berjamaah | Salurkan infaq terbaik Anda melalui kotak amal atau QRIS resmi DKM | Jaga barang bawaan Anda selama beribadah.'
+    },
+    sekolah: {
+      themeLabel: 'Sekolah',
+      instName: 'SMA Negeri 1 Harapan Bangsa',
+      instSub: 'Unggul dalam Prestasi, Berkarakter & Berwawasan Lingkungan',
+      tickerLabel: 'WARTA SEKOLAH',
+      agendaTitle: 'Agenda Akademik & Ekskul',
+      statsTitle: 'Info Kehadiran & Piket',
+      slides: [
+        { id: 'sc1', type: 'poster', title: 'Persiapan Penilaian Akhir Semester', body: 'Seluruh siswa diharapkan menyelesaikan tugas portofolio dan administrasi perpustakaan paling lambat hari Jumat pekan ini.', duration: 10 },
+        { id: 'sc2', type: 'poster', title: 'Selamat kepada Tim Olimpiade Sains!', body: 'Meraih Medali Emas Bidang Fisika dan Medali Perak Bidang Matematika tingkat Provinsi tahun ini.', duration: 10 }
+      ],
+      agenda: [
+        { id: 'a1', time: '07:00', title: 'Upacara / Pembiasaan Pagi', loc: 'Lapangan Utama' },
+        { id: 'a2', time: '10:15', title: 'Rapat OSIS Persiapan Class Meeting', loc: 'Ruang OSIS' },
+        { id: 'a3', time: '15:00', title: 'Latihan Pramuka & Paskibra', loc: 'Lapangan Upacara' }
+      ],
+      stats: [
+        { label: 'Guru Piket', val: 'Bpk. Budi & Ibu Sari' },
+        { label: 'Kehadiran Siswa', val: '97.8%' },
+        { label: 'Ekskul Hari Ini', val: '4 Kegiatan' },
+        { label: 'Kunjungan Perpus', val: '86 Siswa' }
+      ],
+      ticker: 'Datang tepat waktu sebelum bel masuk pukul 07.00 WIB | Dilarang membuang sampah sembarangan di area kelas | Pendaftaran lomba karya ilmiah dibuka hingga akhir bulan.'
+    },
+    kantor: {
+      themeLabel: 'Kantor / Korporat',
+      instName: 'PT Nusantara Teknologi Mandiri',
+      instSub: 'Innovation Hub • Gedung Graha Karya Lantai 5',
+      tickerLabel: 'CORPORATE UPDATE',
+      agendaTitle: 'Jadwal Ruang Rapat',
+      statsTitle: 'Ringkasan Operasional',
+      slides: [
+        { id: 'k1', type: 'poster', title: 'Welcome to Nusantara Tech Innovation Hub', body: 'Seluruh tamu diharapkan melakukan registrasi di meja resepsionis dan menggunakan kartu akses pengunjung selama berada di area kantor.', duration: 10 },
+        { id: 'k2', type: 'poster', title: 'Fokus Kuartal Ini: Kecepatan & Kualitas Layanan', body: 'Terima kasih atas kolaborasi seluruh tim produk, engineering, dan operasional dalam mencapai target SLA bulan ini.', duration: 10 }
+      ],
+      agenda: [
+        { id: 'a1', time: '09:30', title: 'Daily Standup Tim Produk', loc: 'Meeting Room Merapi' },
+        { id: 'a2', time: '13:30', title: 'Presentasi Klien Strategis', loc: 'Boardroom Lt. 5' },
+        { id: 'a3', time: '16:00', title: 'Townhall & Knowledge Sharing', loc: 'Lounge Area' }
+      ],
+      stats: [
+        { label: 'SLA Sistem', val: '99.95%' },
+        { label: 'Tamu Terdaftar', val: '8 Tamu' },
+        { label: 'Meeting Aktif', val: '3 Ruangan' },
+        { label: 'Target Kuartal', val: '88% Tercapai' }
+      ],
+      ticker: 'Townhall bulanan diadakan Jumat pukul 16.00 WIB | Pastikan perangkat kerja terkunci saat meninggalkan meja | Hemat energi: matikan lampu ruang rapat setelah selesai.'
+    },
+    pesantren: {
+      themeLabel: 'Pesantren',
+      instName: 'Pondok Pesantren Darul Hikmah',
+      instSub: 'Mencetak Generasi Qurani, Berakhlak Mulia & Mandiri',
+      tickerLabel: 'MAKLUMAT PONDOK',
+      agendaTitle: 'Jadwal Mengaji & Kegiatan',
+      statsTitle: 'Info Santri & Asrama',
+      slides: [
+        { id: 'p1', type: 'poster', title: 'Maklumat Pengasuh Pondok Pesantren', body: 'Seluruh santri wajib mengikuti sholat berjamaah lima waktu di masjid pondok serta menjaga adab, kebersihan asrama, dan kedisiplinan bahasa.', duration: 10 },
+        { id: 'p2', type: 'poster', title: 'Jadwal Sambangan (Kunjungan Wali Santri)', body: 'Kunjungan wali santri dilaksanakan setiap hari Ahad pukul 08.00 - 15.00 WIB di area gazebo tamu.', duration: 10 }
+      ],
+      agenda: [
+        { id: 'a1', time: '05:00', title: 'Setoran Tahfidz Al-Quran', loc: 'Masjid Utama' },
+        { id: 'a2', time: '07:30', title: 'KBM Madrasah Diniyah & Formal', loc: 'Gedung Kelas' },
+        { id: 'a3', time: '19:30', title: 'Kajian Kitab Kuning (Fathul Qorib)', loc: 'Aula Pondok' }
+      ],
+      stats: [
+        { label: 'Total Santri', val: '640 Santri' },
+        { label: 'Piket Kebersihan', val: 'Komplek B' },
+        { label: 'Halaqoh Aktif', val: '24 Kelompok' },
+        { label: 'Status Kunjungan', val: 'Hari Ahad' }
+      ],
+      ticker: 'Jaga kesehatan dan kebersihan kamar masing-masing | Pengumpulan tugas diniyah paling lambat ba\'da Ashar | Wali santri dimohon lapor di pos keamanan saat berkunjung.'
+    }
+  };
+
+  function createDefaultState(themeKey = 'pemerintah') {
+    const p = THEME_PRESETS[themeKey] || THEME_PRESETS.pemerintah;
+    return {
+      theme: themeKey,
+      instName: p.instName,
+      instSub: p.instSub,
+      tickerLabel: p.tickerLabel,
+      agendaTitle: p.agendaTitle,
+      statsTitle: p.statsTitle,
+      logoDataUrl: '',
+      showHijri: 'auto',
+      hijriOffset: 0,
+      showPrayer: 'auto',
+      cityKey: 'serang',
+      tickerSpeed: 28,
+      ticker: p.ticker,
+      slides: JSON.parse(JSON.stringify(p.slides)),
+      agenda: JSON.parse(JSON.stringify(p.agenda)),
+      stats: JSON.parse(JSON.stringify(p.stats))
+    };
+  }
+
+  let state = loadState();
+  let currentSlideIdx = 0;
+  let slidePlaying = true;
+  let slideTimer = null;
+  let bc = null;
+  try { bc = new BroadcastChannel(CHANNEL_NAME); } catch (e) {}
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.theme) return parsed;
+      }
+    } catch (e) {}
+    return createDefaultState('pemerintah');
+  }
+
+  function saveState(broadcast = true) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('Peringatan: Penyimpanan lokal penuh (file media terlalu besar).', true);
+    }
+    if (broadcast && bc) {
+      try { bc.postMessage({ type: 'SYNC_STATE', state }); } catch (e) {}
+    }
+  }
+
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.type === 'SYNC_STATE' && ev.data.state) {
+        state = ev.data.state;
+        renderDisplay();
+      }
+    };
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      try {
+        state = JSON.parse(e.newValue);
+        renderDisplay();
+      } catch (err) {}
+    }
+  });
+
+  // ==================== OFFLINE HIJRI CONVERTER ====================
+  function getHijriDateString(dateObj, offsetDays = 0) {
+    const d = new Date(dateObj.getTime() + offsetDays * 86400000);
+    let day = d.getDate();
+    let month = d.getMonth() + 1;
+    let year = d.getFullYear();
+    if (month < 3) { year -= 1; month += 12; }
+    const a = Math.floor(year / 100);
+    const b = 2 - a + Math.floor(a / 4);
+    const jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + b - 1524;
+    let l = jd - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+    l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+    const hMonth = Math.floor((24 * l) / 709);
+    const hDay = l - Math.floor((709 * hMonth) / 24);
+    const hYear = 30 * n + j - 30;
+    const months = ['', 'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Syaban', 'Ramadhan', 'Syawal', 'Dzulqaidah', 'Dzulhijjah'];
+    return `${hDay} ${months[hMonth] || ''} ${hYear} H`;
+  }
+
+  // ==================== OFFLINE PRAYER TIME CALCULATOR ====================
+  function calcPrayerTimes(dateObj, lat, lng, tz = 7) {
+    const rad = Math.PI / 180;
+    const deg = 180 / Math.PI;
+    const start = new Date(dateObj.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((dateObj - start) / 86400000);
+    const b = (2 * Math.PI * (dayOfYear - 81)) / 365;
+    const eqTime = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    const decl = 23.45 * Math.sin((2 * Math.PI * (dayOfYear - 81)) / 365);
+    const transit = 12 + tz - (lng / 15) - (eqTime / 60);
+
+    function hourAngle(angleDeg) {
+      const cosHA = (Math.sin(angleDeg * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
+      const clamped = Math.max(-1, Math.min(1, cosHA));
+      return (Math.acos(clamped) * deg) / 15;
+    }
+
+    const fajr = transit - hourAngle(-20);
+    const dhuhr = transit + 2 / 60;
+    const asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * rad))) * deg;
+    const asr = transit + hourAngle(asrAngle);
+    const maghrib = transit + hourAngle(-0.833) + 2 / 60;
+    const isha = transit + hourAngle(-18) + 2 / 60;
+
+    function fmt(h) {
+      const totalMin = Math.round(h * 60);
+      const hh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0');
+      const mm = String(totalMin % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    return [
+      { key: 'Subuh', time: fmt(fajr), mins: Math.round(fajr * 60) },
+      { key: 'Dzuhur', time: fmt(dhuhr), mins: Math.round(dhuhr * 60) },
+      { key: 'Ashar', time: fmt(asr), mins: Math.round(asr * 60) },
+      { key: 'Maghrib', time: fmt(maghrib), mins: Math.round(maghrib * 60) },
+      { key: 'Isya', time: fmt(isha), mins: Math.round(isha * 60) }
+    ];
+  }
+
+  // ==================== CLOCK & DATE LOOP ====================
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('dispClock').textContent = `${hh}:${mm}:${ss}`;
+    document.getElementById('dispDate').textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+
+    const showHijri = state.showHijri === 'always' || (state.showHijri === 'auto' && (state.theme === 'masjid' || state.theme === 'pesantren'));
+    const hijriEl = document.getElementById('dispHijri');
+    if (showHijri) {
+      hijriEl.textContent = getHijriDateString(now, Number(state.hijriOffset || 0));
+      hijriEl.classList.remove('hidden');
+    } else {
+      hijriEl.classList.add('hidden');
+    }
+
+    updatePrayerPanel(now);
+  }
+
+  function updatePrayerPanel(now) {
+    const showPrayer = state.showPrayer === 'always' || (state.showPrayer === 'auto' && (state.theme === 'masjid' || state.theme === 'pesantren'));
+    const panel = document.getElementById('prayerPanel');
+    if (!showPrayer) {
+      panel.classList.add('hidden');
+      return;
+    }
+    panel.classList.remove('hidden');
+    const city = CITIES[state.cityKey] || CITIES.serang;
+    document.getElementById('prayerCityLabel').textContent = city.name;
+    const times = calcPrayerTimes(now, city.lat, city.lng, 7);
+    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    let nextIdx = times.findIndex(t => t.mins * 60 > curSec);
+    if (nextIdx === -1) nextIdx = 0;
+
+    const grid = document.getElementById('prayerGrid');
+    grid.innerHTML = times.map((t, idx) => `
+      <div class="prayer-item ${idx === nextIdx ? 'next' : ''}">
+        <div class="prayer-name">${t.key}</div>
+        <div class="prayer-time">${t.time}</div>
+      </div>
+    `).join('');
+
+    let targetSec = times[nextIdx].mins * 60;
+    if (targetSec <= curSec) targetSec += 86400;
+    const diff = targetSec - curSec;
+    const dh = String(Math.floor(diff / 3600)).padStart(2, '0');
+    const dm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+    const ds = String(diff % 60).padStart(2, '0');
+    document.getElementById('prayerCountdown').innerHTML = `
+      <span>Menuju ${times[nextIdx].key} (${times[nextIdx].time})</span>
+      <span style="font-family:var(--font-mono);">-${dh}:${dm}:${ds}</span>
+    `;
+  }
+
+  // ==================== DEFAULT THEME SVG ICONS ====================
+  function getThemeSvg(theme) {
+    const stroke = 'currentColor';
+    if (theme === 'masjid' || theme === 'pesantren') {
+      return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2 2.5 5 4.5 5 8v10H7V10c0-3.5 3-5.5 5-8z"/><path d="M3 20h18"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>`;
+    }
+    if (theme === 'sekolah') {
+      return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
+    }
+    if (theme === 'kantor') {
+      return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`;
+    }
+    return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>`;
+  }
+
+  // ==================== YOUTUBE PARSER ====================
+  function extractYoutubeId(url) {
+    if (!url) return '';
+    const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url.trim()) ? url.trim() : '');
+  }
+
+  // ==================== RENDER DISPLAY ====================
+  function renderDisplay() {
+    document.body.setAttribute('data-theme', state.theme);
+    const preset = THEME_PRESETS[state.theme] || THEME_PRESETS.pemerintah;
+
+    document.getElementById('activeThemeBadge').textContent = `Tema: ${preset.themeLabel}`;
+    document.getElementById('quickThemeSelect').value = state.theme;
+    document.getElementById('dispInstName').textContent = state.instName || preset.instName;
+    document.getElementById('dispInstSub').textContent = state.instSub || preset.instSub;
+    document.getElementById('dispThemeTag').textContent = preset.themeLabel;
+
+    const logoBox = document.getElementById('dispLogoBox');
+    if (state.logoDataUrl) {
+      logoBox.innerHTML = `<img src="${state.logoDataUrl}" alt="Logo">`;
+    } else {
+      logoBox.innerHTML = `<div style="color:var(--accent);display:flex;">${getThemeSvg(state.theme)}</div>`;
+    }
+
+    // Agenda
+    document.getElementById('agendaPanelTitle').textContent = state.agendaTitle || preset.agendaTitle;
+    document.getElementById('agendaCountLabel').textContent = `${state.agenda.length} kegiatan`;
+    const agEl = document.getElementById('agendaList');
+    if (state.agenda.length === 0) {
+      agEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Belum ada agenda terdaftar.</div>`;
+    } else {
+      agEl.innerHTML = state.agenda.map(a => `
+        <div class="agenda-item">
+          <div class="agenda-time">${escapeHtml(a.time)}</div>
+          <div class="agenda-info">
+            <h4>${escapeHtml(a.title)}</h4>
+            <p>${escapeHtml(a.loc)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Stats
+    document.getElementById('statsPanelTitle').textContent = state.statsTitle || preset.statsTitle;
+    document.getElementById('infoStats').innerHTML = (state.stats || []).map(st => `
+      <div class="stat-box">
+        <div class="stat-label">${escapeHtml(st.label)}</div>
+        <div class="stat-val">${escapeHtml(st.val)}</div>
+      </div>
+    `).join('');
+
+    // Ticker
+    document.getElementById('tickerLabel').textContent = state.tickerLabel || 'INFO TERKINI';
+    const tickerEl = document.getElementById('tickerTrack');
+    const items = (state.ticker || '').split('|').map(s => s.trim()).filter(Boolean);
+    tickerEl.textContent = items.length ? items.join('   •   ') : 'Selamat Datang';
+    tickerEl.style.animationDuration = `${Math.max(10, Number(state.tickerSpeed || 28))}s`;
+
+    renderSlide();
+    updateClock();
+  }
+
+  function renderSlide() {
+    const slides = state.slides || [];
+    const stage = document.getElementById('mediaStage');
+    const dots = document.getElementById('slideDots');
+    const caption = document.getElementById('mediaCaption');
+
+    if (slides.length === 0) {
+      stage.innerHTML = `<div class="poster-slide"><span class="poster-badge">Info</span><div class="poster-title">Belum Ada Slide Media</div><div class="poster-body">Tambahkan poster, gambar, video, atau YouTube melalui Admin Dashboard.</div></div>`;
+      dots.innerHTML = '';
+      caption.textContent = 'Kosong';
+      return;
+    }
+
+    if (currentSlideIdx >= slides.length) currentSlideIdx = 0;
+    if (currentSlideIdx < 0) currentSlideIdx = slides.length - 1;
+    const s = slides[currentSlideIdx];
+    caption.textContent = `${currentSlideIdx + 1}/${slides.length} — ${s.title || 'Media'}`;
+
+    dots.innerHTML = slides.map((_, idx) => `<button class="slide-dot ${idx === currentSlideIdx ? 'active' : ''}" data-dot="${idx}" aria-label="Slide ${idx + 1}"></button>`).join('');
+    dots.querySelectorAll('.slide-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSlideIdx = Number(btn.dataset.dot);
+        renderSlide();
+        scheduleNextSlide();
+      });
+    });
+
+    if (s.type === 'image' && s.src) {
+      stage.innerHTML = `<img class="media-slide-img" src="${s.src}" alt="${escapeHtml(s.title)}">`;
+    } else if (s.type === 'video' && s.src) {
+      stage.innerHTML = `<video class="media-slide-video" src="${s.src}" autoplay muted loop playsinline controls></video>`;
+    } else if (s.type === 'youtube') {
+      const ytId = extractYoutubeId(s.src);
+      const isFileProto = window.location.protocol === 'file:';
+      if (navigator.onLine && ytId && !isFileProto) {
+        stage.innerHTML = `<iframe class="media-slide-iframe" src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      } else if (isFileProto && ytId) {
+        stage.innerHTML = `<div class="poster-slide"><span class="poster-badge">Info YouTube (Error 153 Prevention)</span><div class="poster-title">${escapeHtml(s.title || 'Video YouTube')}</div><div class="poster-body">YouTube memblokir pemutaran embed jika file dibuka langsung lewat <code>file://</code> (Error 153). Jalankan melalui server lokal seperti <code>python -m http.server 8080</code> atau hosting agar video YouTube berputar di layar TV.<br><br><a href="https://www.youtube.com/watch?v=${ytId}" target="_blank" rel="noopener noreferrer" class="btn btn-accent" style="text-decoration:none;display:inline-flex;">Buka Video di YouTube</a></div></div>`;
+      } else {
+        stage.innerHTML = `<div class="poster-slide"><span class="poster-badge">Mode Offline</span><div class="poster-title">${escapeHtml(s.title || 'Video YouTube')}</div><div class="poster-body">Koneksi internet tidak terdeteksi. Layar tetap berjalan normal dalam mode offline dan akan memutar YouTube otomatis saat internet tersedia.</div></div>`;
+      }
+    } else {
+      stage.innerHTML = `
+        <div class="poster-slide">
+          <span class="poster-badge">${escapeHtml(THEME_PRESETS[state.theme]?.themeLabel || 'Info')}</span>
+          <div class="poster-title">${escapeHtml(s.title || '')}</div>
+          <div class="poster-body">${escapeHtml(s.body || '')}</div>
+        </div>
+      `;
+    }
+    scheduleNextSlide();
+  }
+
+  function scheduleNextSlide() {
+    if (slideTimer) clearTimeout(slideTimer);
+    if (!slidePlaying || !state.slides || state.slides.length <= 1) return;
+    const s = state.slides[currentSlideIdx];
+    const dur = Math.max(4, Number(s?.duration || 10)) * 1000;
+    slideTimer = setTimeout(() => {
+      currentSlideIdx = (currentSlideIdx + 1) % state.slides.length;
+      renderSlide();
+    }, dur);
+  }
+
+  // ==================== ADMIN RENDER & HANDLERS ====================
+  function renderAdmin() {
+    document.querySelectorAll('.theme-choice').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themePick === state.theme);
+    });
+    document.getElementById('inpInstName').value = state.instName || '';
+    document.getElementById('inpInstSub').value = state.instSub || '';
+    document.getElementById('inpTickerLabel').value = state.tickerLabel || '';
+    document.getElementById('inpShowHijri').value = state.showHijri || 'auto';
+    document.getElementById('inpHijriOffset').value = String(state.hijriOffset || 0);
+    document.getElementById('inpShowPrayer').value = state.showPrayer || 'auto';
+    document.getElementById('inpCityPreset').value = state.cityKey || 'serang';
+    document.getElementById('inpTickerText').value = state.ticker || '';
+    document.getElementById('inpTickerSpeed').value = state.tickerSpeed || 28;
+
+    // Slides list
+    const sList = document.getElementById('adminSlideList');
+    sList.innerHTML = state.slides.map((s, idx) => `
+      <div class="item-row">
+        <div class="item-row-info">
+          <strong>${idx + 1}. ${escapeHtml(s.title || 'Tanpa Judul')}</strong>
+          <small>Jenis: ${escapeHtml(s.type.toUpperCase())} • Durasi: ${s.duration || 10} detik</small>
+        </div>
+        <button class="btn btn-sm btn-danger" data-del-slide="${idx}">Hapus</button>
+      </div>
+    `).join('') || '<div style="color:var(--text-muted);font-size:13px;">Belum ada slide.</div>';
+
+    sList.querySelectorAll('[data-del-slide]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.slides.splice(Number(btn.dataset.delSlide), 1);
+        saveState();
+        renderAdmin();
+        renderDisplay();
+        showToast('Slide dihapus');
+      });
+    });
+
+    // Agenda list
+    const aList = document.getElementById('adminAgendaList');
+    aList.innerHTML = state.agenda.map((a, idx) => `
+      <div class="item-row">
+        <div class="item-row-info">
+          <strong>${escapeHtml(a.time)} — ${escapeHtml(a.title)}</strong>
+          <small>${escapeHtml(a.loc)}</small>
+        </div>
+        <button class="btn btn-sm btn-danger" data-del-agenda="${idx}">Hapus</button>
+      </div>
+    `).join('') || '<div style="color:var(--text-muted);font-size:13px;">Belum ada agenda.</div>';
+
+    aList.querySelectorAll('[data-del-agenda]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.agenda.splice(Number(btn.dataset.delAgenda), 1);
+        saveState();
+        renderAdmin();
+        renderDisplay();
+        showToast('Agenda dihapus');
+      });
+    });
+
+    // Stats inputs
+    const stGrid = document.getElementById('adminStatsGrid');
+    stGrid.innerHTML = (state.stats || []).map((st, idx) => `
+      <div class="panel" style="padding:12px;">
+        <div class="field">
+          <label>Label Kotak ${idx + 1}</label>
+          <input type="text" data-stat-label="${idx}" value="${escapeHtml(st.label)}">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Nilai Kotak ${idx + 1}</label>
+          <input type="text" data-stat-val="${idx}" value="${escapeHtml(st.val)}">
+        </div>
+      </div>
+    `).join('');
+
+    // JSON Preview
+    document.getElementById('txtJsonPreview').value = JSON.stringify(state, null, 2);
+  }
+
+  function syncAdminInputsToState() {
+    state.instName = document.getElementById('inpInstName').value.trim();
+    state.instSub = document.getElementById('inpInstSub').value.trim();
+    state.tickerLabel = document.getElementById('inpTickerLabel').value.trim();
+    state.showHijri = document.getElementById('inpShowHijri').value;
+    state.hijriOffset = Number(document.getElementById('inpHijriOffset').value);
+    state.showPrayer = document.getElementById('inpShowPrayer').value;
+    state.cityKey = document.getElementById('inpCityPreset').value;
+    state.ticker = document.getElementById('inpTickerText').value;
+    state.tickerSpeed = Number(document.getElementById('inpTickerSpeed').value || 28);
+
+    document.querySelectorAll('[data-stat-label]').forEach(inp => {
+      const i = Number(inp.dataset.statLabel);
+      if (state.stats[i]) state.stats[i].label = inp.value;
+    });
+    document.querySelectorAll('[data-stat-val]').forEach(inp => {
+      const i = Number(inp.dataset.statVal);
+      if (state.stats[i]) state.stats[i].val = inp.value;
+    });
+  }
+
+  // ==================== NAVIGATION & EVENTS ====================
+  function showView(view) {
+    const disp = document.getElementById('displayView');
+    const adm = document.getElementById('adminView');
+    if (view === 'admin') {
+      disp.classList.add('hidden');
+      adm.classList.remove('hidden');
+      renderAdmin();
+    } else {
+      adm.classList.add('hidden');
+      disp.classList.remove('hidden');
+      renderDisplay();
+    }
+  }
+
+  document.getElementById('btnViewDisplay').addEventListener('click', () => showView('display'));
+  document.getElementById('btnOpenDisplayTab').addEventListener('click', () => {
+    syncAdminInputsToState();
+    saveState();
+    showView('display');
+  });
+  document.getElementById('btnViewAdmin').addEventListener('click', () => showView('admin'));
+
+  document.getElementById('quickThemeSelect').addEventListener('change', (e) => {
+    const t = e.target.value;
+    state = createDefaultState(t);
+    currentSlideIdx = 0;
+    saveState();
+    renderDisplay();
+    if (!document.getElementById('adminView').classList.contains('hidden')) renderAdmin();
+    showToast(`Tema diganti ke ${THEME_PRESETS[t].themeLabel}`);
+  });
+
+  // Theme cards inside Admin
+  document.querySelectorAll('.theme-choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.themePick;
+      saveState();
+      renderAdmin();
+      renderDisplay();
+      showToast('Tema diperbarui');
+    });
+  });
+
+  document.getElementById('btnLoadThemePreset').addEventListener('click', () => {
+    const t = state.theme;
+    state = createDefaultState(t);
+    currentSlideIdx = 0;
+    saveState();
+    renderAdmin();
+    renderDisplay();
+    showToast(`Data contoh tema ${THEME_PRESETS[t].themeLabel} dimuat`);
+  });
+
+  // Admin Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.remove('hidden');
+      if (btn.dataset.tab === 'tabJson') {
+        syncAdminInputsToState();
+        document.getElementById('txtJsonPreview').value = JSON.stringify(state, null, 2);
+      }
+    });
+  });
+
+  // Save All
+  document.getElementById('btnSaveAll').addEventListener('click', () => {
+    syncAdminInputsToState();
+    saveState();
+    renderDisplay();
+    document.getElementById('txtJsonPreview').value = JSON.stringify(state, null, 2);
+    showToast('Pengaturan disimpan & disinkronkan!');
+  });
+
+  // Slide type switcher
+  document.getElementById('inpSlideType').addEventListener('change', (e) => {
+    const v = e.target.value;
+    document.getElementById('slideFieldPoster').classList.toggle('hidden', v !== 'poster');
+    document.getElementById('slideFieldFile').classList.toggle('hidden', v !== 'image' && v !== 'video');
+    document.getElementById('slideFieldYoutube').classList.toggle('hidden', v !== 'youtube');
+  });
+
+  // Add Slide
+  document.getElementById('btnAddSlide').addEventListener('click', () => {
+    const type = document.getElementById('inpSlideType').value;
+    const title = document.getElementById('inpSlideTitle').value.trim() || 'Informasi';
+    const duration = Number(document.getElementById('inpSlideDuration').value || 10);
+
+    if (type === 'poster') {
+      const body = document.getElementById('inpSlideBody').value.trim();
+      state.slides.push({ id: 's_' + Date.now(), type, title, body, duration });
+      saveState(); renderAdmin(); renderDisplay(); showToast('Slide poster ditambahkan');
+    } else if (type === 'youtube') {
+      const url = document.getElementById('inpSlideYtUrl').value.trim();
+      if (!extractYoutubeId(url)) { showToast('Link YouTube tidak valid', true); return; }
+      state.slides.push({ id: 's_' + Date.now(), type, title, src: url, duration });
+      saveState(); renderAdmin(); renderDisplay(); showToast('Slide YouTube ditambahkan');
+    } else {
+      const fileInp = document.getElementById('inpSlideFile');
+      const file = fileInp.files && fileInp.files[0];
+      if (!file) { showToast('Pilih file gambar/video terlebih dahulu', true); return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.slides.push({ id: 's_' + Date.now(), type, title, src: ev.target.result, duration });
+        saveState(); renderAdmin(); renderDisplay(); showToast('Media lokal ditambahkan');
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Logo Upload
+  document.getElementById('inpLogoFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      state.logoDataUrl = ev.target.result;
+      saveState(); renderDisplay(); showToast('Logo diperbarui');
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('btnResetLogo').addEventListener('click', () => {
+    state.logoDataUrl = '';
+    saveState(); renderDisplay(); showToast('Logo dikembalikan ke ikon tema');
+  });
+
+  // Add Agenda
+  document.getElementById('btnAddAgenda').addEventListener('click', () => {
+    const time = document.getElementById('inpAgTime').value.trim() || '08:00';
+    const title = document.getElementById('inpAgTitle').value.trim();
+    const loc = document.getElementById('inpAgLoc').value.trim() || '-';
+    if (!title) { showToast('Isi judul kegiatan terlebih dahulu', true); return; }
+    state.agenda.push({ id: 'ag_' + Date.now(), time, title, loc });
+    document.getElementById('inpAgTitle').value = '';
+    saveState(); renderAdmin(); renderDisplay(); showToast('Agenda ditambahkan');
+  });
+
+  // Slide Playback Controls
+  document.getElementById('btnPrevSlide').addEventListener('click', () => {
+    currentSlideIdx--; renderSlide();
+  });
+  document.getElementById('btnNextSlide').addEventListener('click', () => {
+    currentSlideIdx++; renderSlide();
+  });
+  document.getElementById('btnPlayPause').addEventListener('click', (e) => {
+    slidePlaying = !slidePlaying;
+    e.target.textContent = slidePlaying ? 'Jeda' : 'Putar';
+    if (slidePlaying) scheduleNextSlide(); else if (slideTimer) clearTimeout(slideTimer);
+  });
+
+  // Fullscreen TV Mode
+  function enterFullscreen() {
+    document.body.classList.add('tv-fullscreen');
+    document.getElementById('btnExitFs').classList.remove('hidden');
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }
+  function exitFullscreen() {
+    document.body.classList.remove('tv-fullscreen');
+    document.getElementById('btnExitFs').classList.add('hidden');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  document.getElementById('btnFullscreen').addEventListener('click', enterFullscreen);
+  document.getElementById('btnExitFs').addEventListener('click', exitFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      document.body.classList.remove('tv-fullscreen');
+      document.getElementById('btnExitFs').classList.add('hidden');
+    }
+  });
+
+  // JSON Export / Import / Raw Apply / Reset
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    syncAdminInputsToState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('File data.json berhasil diunduh');
+  });
+
+  document.getElementById('inpImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed.theme) throw new Error('Format JSON tidak sesuai');
+        state = parsed;
+        saveState();
+        renderAdmin();
+        renderDisplay();
+        showToast('Konfigurasi data.json berhasil dimuat!');
+      } catch (err) {
+        showToast('Gagal membaca file JSON: ' + err.message, true);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnApplyRawJson').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('txtJsonPreview').value);
+      if (!parsed.theme) throw new Error('Properti theme wajib ada');
+      state = parsed;
+      saveState();
+      renderAdmin();
+      renderDisplay();
+      showToast('JSON berhasil diterapkan!');
+    } catch (err) {
+      showToast('JSON tidak valid: ' + err.message, true);
+    }
+  });
+
+  document.getElementById('btnResetDefault').addEventListener('click', () => {
+    state = createDefaultState('pemerintah');
+    currentSlideIdx = 0;
+    saveState();
+    renderAdmin();
+    renderDisplay();
+    showToast('Semua pengaturan direset ke bawaan');
+  });
+
+  // Network Indicator
+  function updateNetworkStatus() {
+    const dot = document.getElementById('netDot');
+    const lbl = document.getElementById('netLabel');
+    if (navigator.onLine) {
+      dot.classList.remove('offline');
+      lbl.textContent = 'Online (Hybrid: Lokal + YouTube)';
+    } else {
+      dot.classList.add('offline');
+      lbl.textContent = 'Offline (100% Lokal Tanpa Internet)';
+    }
+  }
+  window.addEventListener('online', () => { updateNetworkStatus(); renderSlide(); });
+  window.addEventListener('offline', () => { updateNetworkStatus(); renderSlide(); });
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isErr = false) {
+    const el = document.getElementById('toastEl');
+    el.textContent = msg;
+    el.style.background = isErr ? '#ef4444' : '#10b981';
+    el.style.color = isErr ? '#fff' : '#052e16';
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+  }
+
+  // Init
+  updateNetworkStatus();
+  renderDisplay();
+  setInterval(updateClock, 1000);
+})();
+</script>
+</body>
+</html>
